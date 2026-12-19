@@ -23,6 +23,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Menü ---------- */
+.backlink{display:inline-flex;align-items:center;min-height:40px;padding:4px 16px;margin:0 0 8px;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 3px 0 var(--ink)}
+.backlink:active{translate:0 2px;box-shadow:0 1px 0 var(--ink)}
 #menu{max-width:860px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
 h1{font-size:clamp(28px,7vw,46px);line-height:1.08;margin:0}
@@ -94,6 +96,7 @@ h1{font-size:clamp(28px,7vw,46px);line-height:1.08;margin:0}
 <body>
 
 <div id="menu">
+<a class="backlink" href="/">‹ Alle Apps</a>
 <header>
 <h1 aria-label="Wer ist der gemeine Stinkekäsewerfer?"><span style="color:var(--red)">Wer</span> <span style="color:var(--org)">ist</span> <span style="color:var(--grn)">der</span> <span style="color:var(--blu)">gemeine</span> <span style="color:#d4a000">Stinke</span><span style="color:var(--pink)">käse</span><span style="color:var(--grn)">werfer</span>?</h1>
 <div class="score"><button class="snd" aria-label="Ton ausschalten">🔊</button><span>Punkte</span><b id="pts">0</b></div>
@@ -600,7 +603,7 @@ function drawMini(){
 }
 function loop(ts){
  requestAnimationFrame(loop);
- const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ const dt=Math.max(0,Math.min(.05,(ts-last)/1000||0));last=ts;
  if(mode==='play'){update(dt);if(G&&G.msgT>0){G.msgT-=dt;if(G.msgT<=0)$('#hint').style.opacity=0}}
  if(G&&renderer&&(mode==='play'||mode==='wait')){if(mode==='wait')G.t+=dt;draw(dt)}
 }
