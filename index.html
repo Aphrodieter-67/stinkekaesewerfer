@@ -31,6 +31,7 @@ h1{font-size:clamp(28px,7vw,46px);line-height:1.08;margin:0}
 .box{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:clamp(16px,4vw,24px);box-shadow:8px 8px 0 var(--sh,var(--pink));margin-bottom:20px;position:relative;overflow:hidden}
 .box.rb::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(90deg,var(--red) 0 20%,var(--org) 0 40%,var(--yel) 0 60%,var(--grn) 0 80%,var(--blu) 0)}
 .box h2{margin:4px 0 10px;font-size:clamp(20px,5vw,26px)}
+.sets{padding:0 clamp(16px,4vw,24px)}.sets summary{min-height:56px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:19px;cursor:pointer}.sets summary{list-style:none;position:relative;padding-right:34px}.sets summary::-webkit-details-marker{display:none}.sets summary::after{content:'▾';position:absolute;right:0;top:14px;font-size:22px;transition:rotate .2s}.sets[open] summary::after{rotate:180deg}.sets summary small{font-weight:400;color:var(--soft);font-size:15px}.sets h3{margin:6px 0 8px;font-size:18px}.sets[open]{padding-bottom:18px}
 .worlds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .worlds button{border:3px solid var(--ink);border-radius:18px;background:var(--card);padding:8px;text-align:center;font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--ink)}
 .worlds button canvas{display:block;width:100%;aspect-ratio:7/5;border-radius:12px;margin-bottom:6px}
@@ -102,10 +103,10 @@ h1{font-size:clamp(28px,7vw,46px);line-height:1.08;margin:0}
 <div class="bub">Hilfe, Sheriff! Eines von 9 Kindern wirft heimlich mit Stinkekäse. Finde es und spritz es mit deiner Wasserpistole nass – aber lass dich nicht selbst erwischen!</div>
 </div>
 
-<section class="box rb" style="--sh:var(--sky)"><h2>1. Welt wählen</h2><div class="worlds" id="worlds"></div></section>
-<section class="box rb" style="--sh:var(--org)"><h2>2. Schwierigkeit der Aufgaben</h2><div class="seg" id="lvl"></div><p class="info" id="lvlInfo"></p></section>
-<section class="box rb" style="--sh:var(--grn)"><h2>3. Aufgaben aus diesen Spielen</h2><div class="seg" id="games"></div><p class="info">Mindestens ein Spiel muss eingeschaltet sein.</p></section>
-<button class="go" id="start">Los geht’s! 🤠</button>
+<details class="box sets" style="--sh:var(--org)"><summary id="setSum">⚙️ Einstellungen</summary>
+<h3>Schwierigkeit der Aufgaben</h3><div class="seg" id="lvl"></div><p class="info" id="lvlInfo"></p>
+<h3>Aufgaben aus diesen Spielen</h3><div class="seg" id="games"></div><p class="info">Mindestens ein Spiel muss eingeschaltet sein.</p></details>
+<section class="box rb" style="--sh:var(--sky)"><h2>Tippe auf eine Welt – und los geht’s! 🤠</h2><div class="worlds" id="worlds"></div></section>
 
 <section class="box rules" style="--sh:var(--pink)"><h2>So wird gespielt</h2>
 <p>🕹️ <b>Laufen:</b> Finger auf die linke Bildschirmhälfte legen und ziehen.</p>
@@ -821,12 +822,12 @@ function drawMenu(){
  document.querySelectorAll('#worlds canvas').forEach((c,i)=>{const g=c.getContext('2d');g.scale(280/MW,200/MH);drawWorld(g,WORLDS[i])});
  $('#lvl').innerHTML=[1,2,3].map(v=>`<button data-l="${v}" aria-pressed="${SET.l===v}" style="--c:${LV[v].c}">${LV[v].n}</button>`).join('');
  $('#lvlInfo').textContent=LV[SET.l].i;
+ $('#setSum').innerHTML=`⚙️ Einstellungen <small>${LV[SET.l].n} · ${SET.g.map(k=>GAMES[k][0]).join(', ')}</small>`;
  $('#games').innerHTML=Object.keys(GAMES).map(k=>`<button data-g="${k}" aria-pressed="${SET.g.includes(k)}" style="--c:${GAMES[k][1]}">${GAMES[k][0]}</button>`).join('');
 }
-$('#worlds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET.w=+b.dataset.w;saveSet();document.querySelectorAll('#worlds button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#worlds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET.w=+b.dataset.w;saveSet();document.querySelectorAll('#worlds button').forEach(x=>x.setAttribute('aria-pressed',x===b));startGame()});
 $('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET.l=+b.dataset.l;saveSet();drawMenu()});
 $('#games').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.g;if(SET.g.includes(k)){if(SET.g.length>1)SET.g=SET.g.filter(x=>x!==k)}else SET.g.push(k);saveSet();drawMenu()});
-$('#start').addEventListener('click',startGame);
 $('#quit').addEventListener('click',()=>{if(mode==='play'||mode==='wait')toMenu()});
 function startGame(){
  initAudio();musicOn=true;step=0;
